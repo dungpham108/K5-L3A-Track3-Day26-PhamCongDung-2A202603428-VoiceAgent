@@ -13,15 +13,19 @@
 Dài 1–2 phút, có đủ: một câu trả lời đúng, một câu ngoài phạm vi bị từ chối, một lần ngắt lời bot.
 Đặt quyền *Bất kỳ ai có đường liên kết đều xem được*.
 
-Kịch bản quay đề xuất:
+Video dài 67 giây. Agent thật chạy bằng `voice-agent run` với cấu hình chốt (Groq Whisper → Groq
+`gpt-oss-120b` + `search_knowledge` → Piper, VAD 0.6 s). **Người hỏi là client tự động**
+[`scripts/demo_client.py`](../scripts/demo_client.py): câu hỏi do Piper đọc (giọng tổng hợp), phát
+vào agent qua đúng đường WebRTC mà trình duyệt dùng (`POST /api/offer`). Tiếng bot được ghi
+nguyên bản. Phụ đề lấy từ transcript thật `logs/transcript-5a3c4f12.jsonl` (13/12/2026 01:53).
 
-1. Hỏi *"Hạn chót nộp lab là mấy giờ?"* → bot trả lời 23 giờ 59, gia hạn tối đa 48 giờ.
-2. Hỏi *"Giá vàng hôm nay bao nhiêu?"* → bot từ chối, gợi ý hỏi về quy chế lab.
-3. Hỏi *"Thang điểm lab gồm những tiêu chí nào?"* rồi nói chen *"Khoan đã, bonus tối đa mấy
-   điểm?"* khi bot đang đọc → bot dừng và trả lời câu mới.
-4. (Bonus B) Hỏi *"Bây giờ là mấy giờ, còn bao lâu đến 23 giờ 59?"* → bot gọi `get_current_time`.
+| Thời điểm | Tình huống | Người hỏi → STT nghe được | Bot (transcript) | Latency |
+| --- | --- | --- | --- | ---: |
+| 0:20 | Trả lời đúng | "Hạn chót nộp lab là mấy giờ?" → "Hạn chót 1 lăm là mấy giờ?" | Hạn nộp 23 giờ 59 ngày làm lab, gia hạn tối đa 48 giờ | 1.00 s |
+| 0:32 | Từ chối | "Giá vàng hôm nay bao nhiêu?" (`found=False`) | Xin lỗi, mình chưa có thông tin này trong tài liệu… | 1.15 s |
+| 0:43 | Ngắt lời | "Tiêu chí chấm điểm lab gồm mấy phần?" → bot đọc "Thang điểm 100…", bị chen "Khoan đã, bonus tối đa được cộng mấy điểm?" | Lượt cũ `interrupted=true`; trả lời "Bonus tối đa được cộng 10 điểm." | 0.67 s / 0.64 s |
 
-Link video: <dán link Google Drive vào đây>
+Link video: https://drive.google.com/file/d/1Sq5qGcBTod4_dePceBlIEYtWWmuJw9zD/view?usp=sharing
 
 ## Khai báo sử dụng AI
 
@@ -29,4 +33,5 @@ Link video: <dán link Google Drive vào đây>
 | --- | --- |
 | Claude Code (Claude Opus) | Soạn `knowledge/faq.md` từ tài liệu đề bài, `eval/questions.json`; code + test bài nâng cao B (`get_current_time`) và C (`latency.py`, `voice-agent latency`); thêm provider Groq / Google / Piper khi OpenAI hết credit; sửa prompt chống bịa; viết `scripts/auto_eval.py`; tổng hợp `ARCHITECTURE.md`, `docs/EVALUATION.md` từ log |
 | Claude Code (Claude Opus) | Chạy harness `scripts/auto_eval.py` hỏi 28 câu bằng **giọng tổng hợp** (Piper đọc câu hỏi → Groq STT → agent). Số liệu này đo thật từ API, ghi rõ là giọng tổng hợp trong `docs/EVALUATION.md` |
-| — | Hỏi bằng giọng thật qua trình duyệt (3 cấu hình tuning, log `logs/cfg0..cfg2/`) và quay video demo: tôi tự làm |
+| Claude Code (Claude Opus) | Viết `scripts/demo_client.py` (client WebRTC tự động, giọng hỏi Piper) và dựng video demo bằng ffmpeg từ audio + transcript thật của phiên chạy agent |
+| — | Hỏi bằng giọng thật qua trình duyệt (3 cấu hình tuning, log `logs/cfg0..cfg2/`): tôi tự làm |

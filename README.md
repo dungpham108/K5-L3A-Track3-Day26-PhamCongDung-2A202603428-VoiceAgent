@@ -129,6 +129,7 @@ voice-agent ask "độ trễ là gì"     # xem tool search_knowledge trả gì
 voice-agent eval                   # retrieval accuracy trên eval/questions.json
 voice-agent latency logs/transcript-*.jsonl   # latency TB / p90 (ghi tự động mỗi phiên)
 python scripts/auto_eval.py --tag x [--text]  # hỏi eval bằng giọng tổng hợp Piper → STT → agent
+python scripts/demo_client.py out/            # client WebRTC tự động hỏi agent đang chạy (quay demo)
 ```
 
 ## 3. Tuỳ chỉnh bằng `.env`
