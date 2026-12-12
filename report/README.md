@@ -2,14 +2,24 @@
 
 ## Người nộp
 
-- Họ tên và MSSV (hoặc tên nhóm):
-- Lớp (L3A / L3B):
-- Domain đã chọn:
+- Họ tên và MSSV (hoặc tên nhóm): Phạm Công Dũng — 2A202603428 (làm cá nhân)
+- Lớp (L3A / L3B): L3A
+- Domain đã chọn: Trợ lý học vụ Lab Day 26 — giải đáp quy chế lab (deadline, cách nộp, đặt tên
+  repo, video demo, thang điểm, bonus, quy định dùng AI, bảo mật API key). Nguồn tài liệu thật:
+  `README.md`, `RUBRIC.md`, `RULES.md`, `SUBMISSION.md`, `CHECKPOINTS.md` của repo đề bài.
 
 ## Video demo
 
 Dài 1–2 phút, có đủ: một câu trả lời đúng, một câu ngoài phạm vi bị từ chối, một lần ngắt lời bot.
 Đặt quyền *Bất kỳ ai có đường liên kết đều xem được*.
+
+Kịch bản quay đề xuất:
+
+1. Hỏi *"Hạn chót nộp lab là mấy giờ?"* → bot trả lời 23 giờ 59, gia hạn tối đa 48 giờ.
+2. Hỏi *"Giá vàng hôm nay bao nhiêu?"* → bot từ chối, gợi ý hỏi về quy chế lab.
+3. Hỏi *"Thang điểm lab gồm những tiêu chí nào?"* rồi nói chen *"Khoan đã, bonus tối đa mấy
+   điểm?"* khi bot đang đọc → bot dừng và trả lời câu mới.
+4. (Bonus B) Hỏi *"Bây giờ là mấy giờ, còn bao lâu đến 23 giờ 59?"* → bot gọi `get_current_time`.
 
 Link video: <dán link Google Drive vào đây>
 
@@ -17,6 +27,5 @@ Link video: <dán link Google Drive vào đây>
 
 | Công cụ | Dùng cho phần nào |
 | --- | --- |
-| | |
-
-Không dùng AI thì ghi "Không sử dụng".
+| Claude Code (Claude Opus) | Soạn nháp `knowledge/faq.md` từ tài liệu đề bài, bộ câu hỏi `eval/questions.json`; viết code + test bài nâng cao B (`get_current_time`) và C (`latency.py`, lệnh `voice-agent latency`); soạn khung `ARCHITECTURE.md`, `docs/EVALUATION.md` |
+| — | Số liệu latency, transcript giọng nói và video demo do tôi tự chạy, tự đo, tự quay — không do AI tạo |

@@ -127,6 +127,7 @@ Lệnh offline hữu ích (không cần mic, không gọi API):
 ```bash
 voice-agent ask "độ trễ là gì"     # xem tool search_knowledge trả gì
 voice-agent eval                   # retrieval accuracy trên eval/questions.json
+voice-agent latency logs/transcript-*.jsonl   # latency TB / p90 (ghi tự động mỗi phiên)
 ```
 
 ## 3. Tuỳ chỉnh bằng `.env`

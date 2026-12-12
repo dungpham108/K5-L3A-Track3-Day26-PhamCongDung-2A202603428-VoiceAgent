@@ -1,4 +1,4 @@
-"""CLI: voice-agent {check, ask, eval, run, submission-check}."""
+"""CLI: voice-agent {check, ask, eval, run, latency, submission-check}."""
 
 from __future__ import annotations
 
@@ -129,6 +129,36 @@ def cmd_run(args: argparse.Namespace) -> int:
     return subprocess.call(cmd, env=os.environ.copy())
 
 
+def cmd_latency(args: argparse.Namespace) -> int:
+    """In latency từng file transcript và tổng hợp (trung bình, p50, p90, max)."""
+    from glob import glob
+    from pathlib import Path
+
+    from .latency import compute_latencies, summarize
+    from .transcript import read_transcript
+
+    # PowerShell không tự mở rộng wildcard như bash, nên tự glob.
+    paths = sorted({p for pattern in args.paths for p in (glob(pattern) or [pattern])})
+    everything: list[float] = []
+    for p in paths:
+        values = compute_latencies(read_transcript(Path(p)))
+        everything += values
+        s = summarize(values)
+        if s:
+            print(f"{p}: {s.count} lượt, trung bình {s.mean:.2f}s, p90 {s.p90:.2f}s")
+        else:
+            print(f"{p}: không có dữ liệu latency")
+    total = summarize(everything)
+    if total is None:
+        print("\nKhông có lượt nào có latency (transcript cũ, chưa có observer?).")
+        return 1
+    print(
+        f"\nTổng {total.count} lượt: trung bình {total.mean:.2f}s, p50 {total.p50:.2f}s, "
+        f"p90 {total.p90:.2f}s, max {total.max:.2f}s"
+    )
+    return 0
+
+
 def has_video_link(text: str) -> bool:
     """Có link file Google Drive không (chỉ kiểm tra dạng link, không kiểm tra quyền xem)."""
     return DRIVE_FILE_LINK.search(text) is not None
@@ -218,6 +248,10 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--host", default="localhost")
     run.add_argument("--port", type=int, default=7860)
     run.set_defaults(func=cmd_run)
+
+    lat = sub.add_parser("latency", help="Latency TB/p90 từ logs/transcript-*.jsonl")
+    lat.add_argument("paths", nargs="+")
+    lat.set_defaults(func=cmd_latency)
 
     sub.add_parser("submission-check", help="Checklist trước khi nộp bài").set_defaults(
         func=cmd_submission_check
