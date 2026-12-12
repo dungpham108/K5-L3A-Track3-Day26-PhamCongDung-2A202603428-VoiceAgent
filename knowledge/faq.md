@@ -3,7 +3,7 @@
 Nguồn: README.md, RUBRIC.md, RULES.md, SUBMISSION.md, CHECKPOINTS.md của chính repo đề bài.
 Mỗi mục bắt đầu bằng "## Câu hỏi". Câu trả lời viết để đọc thành tiếng: câu ngắn, không ký hiệu.
 
-## Deadline hay hạn chót nộp bài lab Day 26 là khi nào?
+## Deadline hay hạn chót nộp bài là khi nào?
 Hạn nộp là 23 giờ 59 phút ngày làm lab, theo giờ Việt Nam. Coach có thể gia hạn thêm tối đa 48 giờ.
 
 ## Nộp bài muộn, nộp trễ deadline thì bị xử lý thế nào?

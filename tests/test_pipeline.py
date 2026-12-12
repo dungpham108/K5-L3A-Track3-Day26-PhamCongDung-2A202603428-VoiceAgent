@@ -40,6 +40,35 @@ def test_bot_module_imports():
             "AnthropicLLMService",
             "CartesiaTTSService",
         ),
+        (
+            # Bộ miễn phí không cần thẻ: Groq (STT) + Gemini (LLM, TTS).
+            {
+                "OPENAI_API_KEY": "",
+                "STT_PROVIDER": "groq",
+                "GROQ_API_KEY": "gsk-test",
+                "LLM_PROVIDER": "google",
+                "GOOGLE_API_KEY": "google-test",
+                "TTS_PROVIDER": "google",
+                "TTS_VOICE": "Kore",
+            },
+            "GroqSTTService",
+            "GoogleLLMService",
+            "GeminiTTSService",
+        ),
+        (
+            {
+                "OPENAI_API_KEY": "",
+                "STT_PROVIDER": "groq",
+                "LLM_PROVIDER": "groq",
+                "GROQ_API_KEY": "gsk-test",
+                "TTS_PROVIDER": "google",
+                "GOOGLE_API_KEY": "google-test",
+                "TTS_VOICE": "Puck",
+            },
+            "GroqSTTService",
+            "GroqLLMService",
+            "GeminiTTSService",
+        ),
     ],
 )
 def test_service_factory(base_env, overrides, stt_cls, llm_cls, tts_cls):
@@ -91,3 +120,31 @@ def test_system_prompt_enforces_voice_and_grounding(base_env):
     assert "Mai" in prompt
     assert SEARCH_KNOWLEDGE in prompt
     assert "markdown" in prompt
+
+
+def test_piper_tts_factory(base_env):
+    from pathlib import Path
+
+    voice = "vi_VN-vais1000-medium"
+    if not (Path.home() / ".cache/pipecat/piper" / f"{voice}.onnx").exists():
+        pytest.skip("Chưa tải giọng Piper (CI không tải 60 MB)")
+    cfg = load_config(
+        {**base_env, "TTS_PROVIDER": "piper", "TTS_VOICE": voice, "TTS_SPEED": "1.25"}
+    )
+    cfg.validate()
+    tts = build_tts(cfg)
+    assert type(tts).__name__ == "PiperTTSService"
+    assert tts._settings.length_scale == 0.8
+
+
+def test_groq_stt_receives_domain_prompt(base_env):
+    cfg = load_config(
+        {
+            **base_env,
+            "STT_PROVIDER": "groq",
+            "GROQ_API_KEY": "gsk-test",
+            "STT_PROMPT": "nộp bài, repo, LMS",
+        }
+    )
+    stt = build_stt(cfg)
+    assert stt._settings.prompt == "nộp bài, repo, LMS"

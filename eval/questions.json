@@ -1,5 +1,5 @@
 [
-  {"question": "hạn chót nộp lab là mấy giờ", "expect": "Deadline hay hạn chót nộp bài lab Day 26 là khi nào?"},
+  {"question": "hạn chót nộp lab là mấy giờ", "expect": "Deadline hay hạn chót nộp bài là khi nào?"},
   {"question": "nop tre deadline thi sao", "expect": "Nộp bài muộn, nộp trễ deadline thì bị xử lý thế nào?"},
   {"question": "em nộp link repo lên chỗ nào ạ", "expect": "Nộp bài ở đâu và nộp những gì?"},
   {"question": "được làm theo nhóm không hay phải làm một mình", "expect": "Lab làm cá nhân hay làm nhóm?"},

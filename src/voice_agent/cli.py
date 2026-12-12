@@ -76,6 +76,11 @@ def ping_provider(cfg, provider: str) -> tuple[bool, str]:
             "https://api.cartesia.ai/voices",
             {"X-API-Key": key, "Cartesia-Version": "2025-04-16"},
         ),
+        "groq": ("https://api.groq.com/openai/v1/models", {"Authorization": f"Bearer {key}"}),
+        "google": (
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            {"x-goog-api-key": key},
+        ),
     }
     url, headers = requests[provider]
     try:
@@ -126,7 +131,9 @@ def cmd_run(args: argparse.Namespace) -> int:
         return 1
     cmd = [sys.executable, "-m", "voice_agent.bot", "--host", args.host, "--port", str(args.port)]
     print(f"→ Mở trình duyệt: http://localhost:{args.port}/client  (Ctrl+C để dừng)")
-    return subprocess.call(cmd, env=os.environ.copy())
+    # Windows: stdout bị redirect dùng cp1252, banner Unicode của Pipecat sẽ crash → ép UTF-8.
+    env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+    return subprocess.call(cmd, env=env)
 
 
 def cmd_latency(args: argparse.Namespace) -> int:

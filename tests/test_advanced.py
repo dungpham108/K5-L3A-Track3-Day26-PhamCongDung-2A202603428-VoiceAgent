@@ -138,6 +138,16 @@ async def test_observer_writes_latency_once_per_frame():
             timestamp=0,
         )
 
+    # Bản upstream (frame khác id) phải bị bỏ qua.
+    await observer.on_push_frame(
+        FramePushed(
+            source=None,
+            destination=None,
+            frame=UserStoppedSpeakingFrame(),
+            direction=FrameDirection.UPSTREAM,
+            timestamp=0,
+        )
+    )
     stop, start = UserStoppedSpeakingFrame(), BotStartedSpeakingFrame()
     for frame in (stop, stop, start, start):  # mỗi frame đi qua 2 processor
         await observer.on_push_frame(pushed(frame))

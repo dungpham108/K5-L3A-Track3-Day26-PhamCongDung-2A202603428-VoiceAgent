@@ -6,15 +6,18 @@ Module này thuần Python, không import Pipecat, để test nhanh và không c
 from __future__ import annotations
 
 import os
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-LLM_PROVIDERS = ("openai", "anthropic")
-STT_PROVIDERS = ("openai", "deepgram")
-TTS_PROVIDERS = ("openai", "cartesia")
+# groq, google: có gói miễn phí, đăng ký không cần thẻ (dùng khi OpenAI hết credit).
+LLM_PROVIDERS = ("openai", "anthropic", "groq", "google")
+STT_PROVIDERS = ("openai", "deepgram", "groq")
+# piper: TTS chạy ngay trên máy (CPU), không cần key, không quota.
+TTS_PROVIDERS = ("openai", "cartesia", "google", "piper")
 
 # Provider -> biến môi trường chứa API key.
 API_KEY_ENV = {
@@ -22,6 +25,8 @@ API_KEY_ENV = {
     "anthropic": "ANTHROPIC_API_KEY",
     "deepgram": "DEEPGRAM_API_KEY",
     "cartesia": "CARTESIA_API_KEY",
+    "groq": "GROQ_API_KEY",
+    "google": "GOOGLE_API_KEY",
 }
 
 DEFAULT_MODELS = {
@@ -31,7 +36,32 @@ DEFAULT_MODELS = {
     ("stt", "deepgram"): "nova-3",
     ("tts", "openai"): "gpt-realtime-2.1-mini",
     ("tts", "cartesia"): "",  # để Pipecat chọn mặc định
+    ("llm", "groq"): "openai/gpt-oss-120b",
+    ("stt", "groq"): "whisper-large-v3-turbo",
+    ("llm", "google"): "",  # để Pipecat chọn mặc định
+    ("tts", "google"): "",  # để Pipecat chọn mặc định (Gemini TTS)
 }
+
+LOCAL_PROVIDERS = frozenset({"piper"})
+
+# Giọng OpenAI không dùng được với Gemini TTS (giọng Gemini: Kore, Puck, Charon, Aoede...).
+OPENAI_VOICES = frozenset(
+    [
+        "alloy",
+        "ash",
+        "ballad",
+        "cedar",
+        "coral",
+        "echo",
+        "fable",
+        "marin",
+        "nova",
+        "onyx",
+        "sage",
+        "shimmer",
+        "verse",
+    ]
+)
 
 PLACEHOLDER_KEYS = {"", "sk-replace_me", "replace_me"}
 
@@ -59,6 +89,7 @@ class AgentConfig:
 
     stt_provider: str = "openai"
     stt_model: str = ""
+    stt_prompt: str = ""
 
     tts_provider: str = "openai"
     tts_model: str = ""
@@ -80,7 +111,8 @@ class AgentConfig:
         return explicit or DEFAULT_MODELS.get((kind, provider), "")
 
     def required_providers(self) -> set[str]:
-        return {self.llm_provider, self.stt_provider, self.tts_provider}
+        """Provider cần API key (Piper chạy local nên không cần)."""
+        return {self.llm_provider, self.stt_provider, self.tts_provider} - LOCAL_PROVIDERS
 
     def api_key(self, provider: str) -> str:
         return self.api_keys.get(provider, "")
@@ -105,6 +137,12 @@ class AgentConfig:
             errors.append(f"KNOWLEDGE_PATH không tồn tại: {self.knowledge_path}")
         if self.tts_provider == "cartesia" and not _looks_like_uuid(self.tts_voice):
             errors.append("TTS_VOICE với cartesia phải là voice id dạng UUID")
+        if self.tts_provider == "google" and self.tts_voice.lower() in OPENAI_VOICES:
+            errors.append("TTS_VOICE với google phải là giọng Gemini, ví dụ Kore hoặc Puck")
+        if self.tts_provider == "piper" and not _looks_like_piper_voice(self.tts_voice):
+            errors.append(
+                "TTS_VOICE với piper phải là tên giọng Piper, ví dụ vi_VN-vais1000-medium"
+            )
 
         for provider in sorted(self.required_providers()):
             env_name = API_KEY_ENV.get(provider)
@@ -166,6 +204,7 @@ def load_config(env: Mapping[str, str] | None = None) -> AgentConfig:
         llm_max_tokens=_parse(errors, "LLM_MAX_TOKENS", get("LLM_MAX_TOKENS", "300"), int),
         stt_provider=get("STT_PROVIDER", "openai").lower() or "openai",
         stt_model=get("STT_MODEL"),
+        stt_prompt=get("STT_PROMPT"),
         tts_provider=get("TTS_PROVIDER", "openai").lower() or "openai",
         tts_model=get("TTS_MODEL"),
         tts_voice=get("TTS_VOICE", "marin"),
@@ -224,3 +263,8 @@ def _check_range(errors: list[str], name: str, value: float, lo: float, hi: floa
 def _looks_like_uuid(value: str) -> bool:
     parts = value.split("-")
     return [len(p) for p in parts] == [8, 4, 4, 4, 12]
+
+
+def _looks_like_piper_voice(value: str) -> bool:
+    """Tên giọng Piper dạng ``<ngôn ngữ>_<VÙNG>-<tên>-<chất lượng>``."""
+    return re.fullmatch(r"[a-z]{2,3}_[A-Z]{2}-[\w]+-(x_low|low|medium|high)", value) is not None

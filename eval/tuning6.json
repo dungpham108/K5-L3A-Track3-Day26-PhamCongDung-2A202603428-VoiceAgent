@@ -1,0 +1,8 @@
+[
+  {"question": "Hạn chót nộp lab là mấy giờ?", "expect": "Deadline hay hạn chót nộp bài là khi nào?"},
+  {"question": "Repo đặt tên theo mẫu nào?", "expect": "Đặt tên repo như thế nào?"},
+  {"question": "Video demo phải có mấy tình huống?", "expect": "Video demo cần quay những gì?"},
+  {"question": "Bonus tối đa được cộng mấy điểm?", "expect": "Điểm bonus được tính như thế nào?"},
+  {"question": "Giá vàng hôm nay bao nhiêu?", "expect": null},
+  {"question": "Ờ, cho mình hỏi, nộp bài ở đâu?", "expect": "Nộp bài ở đâu và nộp những gì?"}
+]

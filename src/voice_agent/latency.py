@@ -113,6 +113,7 @@ def make_latency_observer(write: Callable[..., None], clock: Callable[[], float]
         UserStoppedSpeakingFrame,
     )
     from pipecat.observers.base_observer import BaseObserver, FramePushed
+    from pipecat.processors.frame_processor import FrameDirection
 
     class LatencyObserver(BaseObserver):
         def __init__(self) -> None:
@@ -129,7 +130,9 @@ def make_latency_observer(write: Callable[..., None], clock: Callable[[], float]
                 frame, UserStartedSpeakingFrame | UserStoppedSpeakingFrame | BotStartedSpeakingFrame
             ):
                 return
-            if frame.id in self._seen:
+            # Frame speaking được phát cả upstream lẫn downstream (hai frame khác id):
+            # chỉ tính bản downstream để mỗi mốc ghi đúng một lần.
+            if data.direction != FrameDirection.DOWNSTREAM or frame.id in self._seen:
                 return
             self._seen.add(frame.id)
             now = clock()

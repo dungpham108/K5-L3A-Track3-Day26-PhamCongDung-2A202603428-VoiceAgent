@@ -43,7 +43,12 @@ def knowledge_tool_schema():
         properties={
             "query": {
                 "type": "string",
-                "description": "Câu hỏi của người dùng, viết lại ngắn gọn, đủ từ khoá.",
+                "description": (
+                    "Câu hỏi của người dùng, viết lại ngắn gọn, đủ từ khoá. Câu hỏi đến từ "
+                    "nhận dạng giọng nói nên có thể nghe nhầm: sửa lỗi nghe nhầm rõ ràng theo "
+                    "chủ đề lab (ví dụ 'lột bài' thành 'nộp bài', 'lido' thành 'repo'). "
+                    "Không thêm cụm 'lab Day 26' vào query vì mọi tài liệu đều về lab này."
+                ),
             }
         },
         required=["query"],

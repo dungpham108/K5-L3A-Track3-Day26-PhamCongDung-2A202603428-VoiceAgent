@@ -27,5 +27,6 @@ Link video: <dán link Google Drive vào đây>
 
 | Công cụ | Dùng cho phần nào |
 | --- | --- |
-| Claude Code (Claude Opus) | Soạn nháp `knowledge/faq.md` từ tài liệu đề bài, bộ câu hỏi `eval/questions.json`; viết code + test bài nâng cao B (`get_current_time`) và C (`latency.py`, lệnh `voice-agent latency`); soạn khung `ARCHITECTURE.md`, `docs/EVALUATION.md` |
-| — | Số liệu latency, transcript giọng nói và video demo do tôi tự chạy, tự đo, tự quay — không do AI tạo |
+| Claude Code (Claude Opus) | Soạn `knowledge/faq.md` từ tài liệu đề bài, `eval/questions.json`; code + test bài nâng cao B (`get_current_time`) và C (`latency.py`, `voice-agent latency`); thêm provider Groq / Google / Piper khi OpenAI hết credit; sửa prompt chống bịa; viết `scripts/auto_eval.py`; tổng hợp `ARCHITECTURE.md`, `docs/EVALUATION.md` từ log |
+| Claude Code (Claude Opus) | Chạy harness `scripts/auto_eval.py` hỏi 28 câu bằng **giọng tổng hợp** (Piper đọc câu hỏi → Groq STT → agent). Số liệu này đo thật từ API, ghi rõ là giọng tổng hợp trong `docs/EVALUATION.md` |
+| — | Hỏi bằng giọng thật qua trình duyệt (3 cấu hình tuning, log `logs/cfg0..cfg2/`) và quay video demo: tôi tự làm |

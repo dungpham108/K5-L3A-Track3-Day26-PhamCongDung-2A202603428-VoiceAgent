@@ -74,3 +74,52 @@ def test_summary_never_leaks_api_key(base_env):
     rendered = repr(cfg) + str(cfg.summary())
     assert base_env["OPENAI_API_KEY"] not in rendered
     assert mask_secret("sk-replace_me") == "<chưa đặt>"
+
+
+def test_free_providers_need_groq_and_google_keys(base_env):
+    env = {
+        **base_env,
+        "OPENAI_API_KEY": "",
+        "STT_PROVIDER": "groq",
+        "LLM_PROVIDER": "google",
+        "TTS_PROVIDER": "google",
+        "TTS_VOICE": "Kore",
+    }
+    with pytest.raises(ConfigError) as exc:
+        load_config(env).validate()
+    assert "GROQ_API_KEY" in str(exc.value) and "GOOGLE_API_KEY" in str(exc.value)
+    assert "OPENAI_API_KEY" not in str(exc.value)
+
+    cfg = load_config({**env, "GROQ_API_KEY": "gsk-x", "GOOGLE_API_KEY": "g-x"})
+    cfg.validate()
+    assert cfg.required_providers() == {"groq", "google"}
+    assert cfg.model_for("stt") == "whisper-large-v3-turbo"
+
+
+def test_google_tts_rejects_openai_voice(base_env):
+    env = {**base_env, "TTS_PROVIDER": "google", "GOOGLE_API_KEY": "g-x", "TTS_VOICE": "marin"}
+    with pytest.raises(ConfigError, match="giọng Gemini"):
+        load_config(env).validate()
+
+
+def test_piper_runs_locally_without_key(base_env):
+    env = {
+        **base_env,
+        "OPENAI_API_KEY": "",
+        "STT_PROVIDER": "groq",
+        "LLM_PROVIDER": "groq",
+        "GROQ_API_KEY": "gsk-x",
+        "TTS_PROVIDER": "piper",
+        "TTS_VOICE": "vi_VN-vais1000-medium",
+    }
+    cfg = load_config(env)
+    cfg.validate()
+    assert cfg.required_providers() == {"groq"}
+    assert "PIPER" not in " ".join(cfg.summary())
+
+
+@pytest.mark.parametrize("voice", ["marin", "Kore", "vi_VN-vais1000", "vi-VN-vais1000-medium"])
+def test_piper_rejects_non_piper_voice(base_env, voice):
+    env = {**base_env, "TTS_PROVIDER": "piper", "TTS_VOICE": voice}
+    with pytest.raises(ConfigError, match="giọng Piper"):
+        load_config(env).validate()

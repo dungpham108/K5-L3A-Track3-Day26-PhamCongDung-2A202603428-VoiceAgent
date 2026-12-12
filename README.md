@@ -128,6 +128,7 @@ Lệnh offline hữu ích (không cần mic, không gọi API):
 voice-agent ask "độ trễ là gì"     # xem tool search_knowledge trả gì
 voice-agent eval                   # retrieval accuracy trên eval/questions.json
 voice-agent latency logs/transcript-*.jsonl   # latency TB / p90 (ghi tự động mỗi phiên)
+python scripts/auto_eval.py --tag x [--text]  # hỏi eval bằng giọng tổng hợp Piper → STT → agent
 ```
 
 ## 3. Tuỳ chỉnh bằng `.env`
@@ -136,9 +137,9 @@ voice-agent latency logs/transcript-*.jsonl   # latency TB / p90 (ghi tự độ
 | --- | --- | --- |
 | Agent | `AGENT_NAME`, `AGENT_PERSONA`, `AGENT_GREETING`, `AGENT_LANGUAGE` | Tên, tính cách, câu chào, ngôn ngữ |
 | Kiến thức | `KNOWLEDGE_PATH`, `KB_TOP_K`, `KB_MIN_SCORE` | File tài liệu, số kết quả, ngưỡng "tìm thấy" |
-| LLM | `LLM_PROVIDER` (`openai`/`anthropic`), `LLM_MODEL`, `LLM_BASE_URL`, `LLM_TEMPERATURE`, `LLM_MAX_TOKENS` | `LLM_BASE_URL` dùng cho endpoint tương thích OpenAI (Groq, OpenRouter, Ollama…) |
-| STT | `STT_PROVIDER` (`openai`/`deepgram`), `STT_MODEL` | Nhận dạng giọng nói |
-| TTS | `TTS_PROVIDER` (`openai`/`cartesia`), `TTS_MODEL`, `TTS_VOICE`, `TTS_SPEED`, `TTS_INSTRUCTIONS` | Giọng đọc |
+| LLM | `LLM_PROVIDER` (`openai`/`anthropic`/`groq`/`google`), `LLM_MODEL`, `LLM_BASE_URL`, `LLM_TEMPERATURE`, `LLM_MAX_TOKENS` | `LLM_BASE_URL` dùng cho endpoint tương thích OpenAI (Groq, OpenRouter, Ollama…) |
+| STT | `STT_PROVIDER` (`openai`/`deepgram`/`groq`), `STT_MODEL` | Nhận dạng giọng nói |
+| TTS | `TTS_PROVIDER` (`openai`/`cartesia`/`google`), `TTS_MODEL`, `TTS_VOICE`, `TTS_SPEED`, `TTS_INSTRUCTIONS` | Giọng đọc |
 | Turn-taking | `VAD_STOP_SECS`, `VAD_CONFIDENCE`, `ALLOW_INTERRUPTIONS` | Khi nào coi là nói xong, có cho ngắt lời không |
 
 Cách chỉnh từng tham số và trade-off: [`docs/02-tuning.md`](docs/02-tuning.md).
@@ -248,4 +249,5 @@ và các lỗi bị trừ điểm: [`RUBRIC.md`](RUBRIC.md).
 | Bot tự ngắt vì nghe tiếng loa của chính nó | Dùng tai nghe, hoặc `ALLOW_INTERRUPTIONS=false` |
 | Bot nói "chưa có thông tin" với câu có trong tài liệu | `voice-agent ask "<câu>"` để xem điểm; hạ `KB_MIN_SCORE` hoặc thêm từ khoá vào heading |
 | Lỗi 401 / 429 | Key sai hoặc hết quota |
+| OpenAI báo `429 You have no credits remaining`, không có thẻ để nạp | Dùng bộ miễn phí: `STT_PROVIDER=groq`, `LLM_PROVIDER=google`, `TTS_PROVIDER=google`, `TTS_VOICE=Kore`, điền `GROQ_API_KEY` (console.groq.com) và `GOOGLE_API_KEY` (aistudio.google.com) |
 | Cài `onnxruntime` lỗi | Dùng Python 3.11–3.13 |

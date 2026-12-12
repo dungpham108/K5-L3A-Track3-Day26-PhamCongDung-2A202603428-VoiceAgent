@@ -42,6 +42,16 @@ def build_stt(cfg: AgentConfig):
                 **_drop_empty(model=model, language=_language(cfg.language))
             ),
         )
+    if cfg.stt_provider == "groq":
+        from pipecat.services.groq.stt import GroqSTTService
+
+        # STT_PROMPT: từ vựng của domain, giúp Whisper bớt nghe nhầm ("nộp bài", "repo"...).
+        return GroqSTTService(
+            api_key=cfg.api_key("groq"),
+            settings=GroqSTTService.Settings(
+                **_drop_empty(model=model, language=_language(cfg.language), prompt=cfg.stt_prompt)
+            ),
+        )
     raise ValueError(f"STT provider không hỗ trợ: {cfg.stt_provider}")
 
 
@@ -65,6 +75,21 @@ def build_llm(cfg: AgentConfig, system_instruction: str):
         return AnthropicLLMService(
             api_key=cfg.api_key("anthropic"),
             settings=AnthropicLLMService.Settings(**common),
+        )
+    if cfg.llm_provider == "groq":
+        from pipecat.services.groq.llm import GroqLLMService
+
+        # gpt-oss là model suy luận: effort "low" để token đầu ra nhanh, hợp với voice.
+        return GroqLLMService(
+            api_key=cfg.api_key("groq"),
+            settings=GroqLLMService.Settings(**common, reasoning_effort="low"),
+        )
+    if cfg.llm_provider == "google":
+        from pipecat.services.google.llm import GoogleLLMService
+
+        return GoogleLLMService(
+            api_key=cfg.api_key("google"),
+            settings=GoogleLLMService.Settings(**common),
         )
     raise ValueError(f"LLM provider không hỗ trợ: {cfg.llm_provider}")
 
@@ -93,6 +118,30 @@ def build_tts(cfg: AgentConfig):
             api_key=cfg.api_key("cartesia"),
             settings=CartesiaTTSService.Settings(
                 **_drop_empty(model=model, voice=cfg.tts_voice, language=_language(cfg.language))
+            ),
+        )
+    if cfg.tts_provider == "google":
+        from pipecat.services.google.tts import GeminiTTSService
+
+        # Có api_key → dùng Gemini API (Google AI Studio), không cần Google Cloud/billing.
+        return GeminiTTSService(
+            api_key=cfg.api_key("google"),
+            settings=GeminiTTSService.Settings(
+                **_drop_empty(
+                    model=model,
+                    voice=cfg.tts_voice,
+                    language=_language(cfg.language),
+                    prompt=cfg.tts_instructions,
+                )
+            ),
+        )
+    if cfg.tts_provider == "piper":
+        from pipecat.services.piper.tts import PiperTTSService
+
+        # Lần đầu tự tải giọng (~60 MB) về ~/.cache/pipecat/piper. TTS_SPEED: >1 là đọc nhanh.
+        return PiperTTSService(
+            settings=PiperTTSService.Settings(
+                voice=cfg.tts_voice, length_scale=round(1 / cfg.tts_speed, 3)
             ),
         )
     raise ValueError(f"TTS provider không hỗ trợ: {cfg.tts_provider}")
